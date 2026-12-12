@@ -1,0 +1,438 @@
+# ==============================================================================
+#  _   ___   _____________ ___________ 
+# | | | \ \ / / ___ \ ___ \_   _|  _  \
+# | |_| |\ V /| |_/ / |_/ / | | | | | |
+# |  _  | \ / | ___ \    /  | | | | | |
+# | | | | | | | |_/ / |\ \ _| |_| |/ / 
+# \_| |_/ \_/ \____/\_| \_|\___/|___/  stars under differential rotation
+# ==============================================================================
+       
+# +-+-+-+-+-+-+
+# |T|H|O|R|N|S|
+# +-+-+-+-+-+-+
+ActiveThorns = "Time MoL"
+ActiveThorns = "Coordbase CartGrid3d Boundary StaticConformal"
+ActiveThorns = "SymBase ADMBase TmunuBase HydroBase InitBase ADMCoupling ADMMacros"
+ActiveThorns = "IOUtil"
+ActiveThorns = "SpaceMask CoordGauge Constants LocalReduce aeilocalinterp LoopControl"
+ActiveThorns = "Carpet CarpetLib CarpetReduce CarpetRegrid2 CarpetInterp"
+ActiveThorns = "CarpetIOASCII CarpetIOScalar CarpetIOHDF5 CarpetIOBasic"
+ActiveThorns = "GenericFD NewRad"
+ActiveThorns = "NaNChecker"
+ActiveThorns = "ML_BSSN ML_BSSN_Helper"
+ActiveThorns = "SphericalSurface Dissipation"
+ActiveThorns = "CookImporter"
+ActiveThorns = "IllinoisGRMHD ID_converter_ILGRMHD ConservativeToPrimitive"
+
+
+#  +-+-+-+-+-+-+ +-+-+-+ +-+-+-+-+
+#  |C|A|R|P|E|T| |A|N|D| |G|R|I|D|
+#  +-+-+-+-+-+-+ +-+-+-+ +-+-+-+-+
+#Staggered operators for B-fields
+CarpetLib::support_staggered_operators = "yes"
+#Grid parameters
+driver::ghost_size = 3
+CoordBase::boundary_size_x_lower = 3
+CoordBase::boundary_size_y_lower = 3
+CoordBase::boundary_size_z_lower = 3
+CoordBase::boundary_size_x_upper = 3
+CoordBase::boundary_size_y_upper = 3
+CoordBase::boundary_size_z_upper = 3
+
+#Avoid origin when using Cook ID
+grid::avoid_origin = "yes"
+
+#Set up grid
+CartGrid3D::type         = "coordbase"
+CoordBase::domainsize = "minmax"
+CoordBase::xmin = -637.5021656902346
+CoordBase::ymin = -637.5011656902346
+CoordBase::zmin = -637.5021656902346
+CoordBase::xmax =  637.5021656902346
+CoordBase::ymax =  637.5031656902346
+CoordBase::zmax =  637.5021656902346
+CoordBase::dx   =  7.968777071127933
+CoordBase::dy   =  7.968777071127933
+CoordBase::dz   =  7.968777071127933
+
+TmunuBase::stress_energy_storage = yes
+TmunuBase::stress_energy_at_RHS  = yes
+TmunuBase::timelevels            =  1
+TmunuBase::prolongation_type     = none
+
+HydroBase::timelevels            = 3
+ADMBase::metric_type     = "physical"
+SpaceMask::use_mask      = "yes"
+
+#Termination condition
+Cactus::terminate           = "time"
+Cactus::cctk_final_time     = 9999999.0
+
+#Carpet things
+Carpet::domain_from_coordbase = "yes"
+Carpet::enable_all_storage       = no
+Carpet::use_buffer_zones         = "yes"
+
+Carpet::poison_new_timelevels    = "yes"
+Carpet::check_for_poison         = "no"
+
+Carpet::init_3_timelevels        = no
+Carpet::init_fill_timelevels     = "yes"
+
+CarpetLib::poison_new_memory = "yes"
+CarpetLib::poison_value      = 114
+
+# System specific Carpet paramters
+Carpet::max_refinement_levels    = 8
+Carpet::prolongation_order_space = 5
+Carpet::prolongation_order_time  = 2
+
+CarpetRegrid2::regrid_every = 0
+CarpetRegrid2::num_centres  = 1
+
+CarpetRegrid2::num_levels_1 = 6
+CarpetRegrid2::radius_1[1]  = 318.7510828451173
+CarpetRegrid2::radius_1[2]  = 159.37554142255865
+CarpetRegrid2::radius_1[3]  = 79.68777071127933
+CarpetRegrid2::radius_1[4]  = 39.843885355639664
+CarpetRegrid2::radius_1[5]  = 19.921942677819832
+
+#Courant factor and time integration
+time::dtfac = 0.125
+MoL::ODE_Method             = "rk4"
+MoL::MoL_Intermediate_Steps = 4
+MoL::MoL_Num_Scratch_Levels = 1
+
+# +-+-+-+-+-+-+-+-+-+ +-+-+-+-+-+-+-+-+-+
+# |S|P|A|C|E|T|I|M|E| |E|V|O|L|U|T|I|O|N|
+# +-+-+-+-+-+-+-+-+-+ +-+-+-+-+-+-+-+-+-+
+#Check all physical variables for NaNs
+NaNChecker::check_every = 1
+NaNChecker::action_if_found = "terminate"
+NaNChecker::check_vars = "ADMBase::metric ADMBase::lapse ADMBase::shift"
+
+#Use ML_BSSN to evolve spacetime
+ADMBase::evolution_method        = "ML_BSSN"
+ADMBase::lapse_evolution_method  = "ML_BSSN"
+ADMBase::shift_evolution_method  = "ML_BSSN"
+ADMBase::dtlapse_evolution_method= "ML_BSSN"
+ADMBase::dtshift_evolution_method= "ML_BSSN"
+
+#Evolve shift & lapse:
+ML_BSSN::timelevels = 3
+ML_BSSN::harmonicN                      = 1      # 1+log
+ML_BSSN::harmonicF                      = 2.0    # 1+log
+ML_BSSN::ShiftGammaCoeff                = 0.75
+ML_BSSN::BetaDriver                     = 1.0
+ML_BSSN::advectLapse = 1
+ML_BSSN::advectShift = 1
+ML_BSSN::evolveA         = 1
+ML_BSSN::evolveB         = 1
+ML_BSSN::AlphaDriver         = 0.0
+ML_BSSN::MinimumLapse        = 1.0e-8
+
+#BSSN boundary conditions
+ML_BSSN::initial_boundary_condition="extrapolate-gammas"
+ML_BSSN::rhs_boundary_condition="NewRad"
+ML_BSSN::ML_log_confac_bound = "none"
+ML_BSSN::ML_metric_bound     = "none"
+ML_BSSN::ML_Gamma_bound      = "none"
+ML_BSSN::ML_trace_curv_bound = "none"
+ML_BSSN::ML_curv_bound       = "none"
+ML_BSSN::ML_lapse_bound      = "none"
+ML_BSSN::ML_dtlapse_bound    = "none"
+ML_BSSN::ML_shift_bound      = "none"
+ML_BSSN::ML_dtshift_bound    = "none"
+
+# +-+-+-+-+-+-+-+-+-+ +-+-+-+-+-+-+-+-+-+-+-+-+
+# |D|E|T|E|C|I|O|N| |&| |D|I|A|G|N|O|S|T|I|C|S|
+# +-+-+-+-+-+-+-+-+-+ +-+-+-+-+-+-+-+-+-+-+-+-+
+#Set up spherical surfaces for detection
+SphericalSurface::nsurfaces = 6
+SphericalSurface::maxntheta = 39
+SphericalSurface::maxnphi = 76
+
+SphericalSurface::ntheta       [0] = 39
+SphericalSurface::nphi         [0] = 76
+SphericalSurface::nghoststheta [0] = 2
+SphericalSurface::nghostsphi   [0] = 2
+SphericalSurface::set_spherical[0] = yes
+SphericalSurface::radius       [0] = 100
+SphericalSurface::name         [0] = "waveextract surface at 100"
+
+SphericalSurface::ntheta       [1] = 39
+SphericalSurface::nphi         [1] = 76
+SphericalSurface::nghoststheta [1] = 2
+SphericalSurface::nghostsphi   [1] = 2
+SphericalSurface::set_spherical[1] = yes
+SphericalSurface::radius       [1] = 200
+SphericalSurface::name         [1] = "waveextract surface at 200"
+
+SphericalSurface::ntheta       [2] = 39
+SphericalSurface::nphi         [2] = 76
+SphericalSurface::nghoststheta [2] = 2
+SphericalSurface::nghostsphi   [2] = 2
+SphericalSurface::set_spherical[2] = yes
+SphericalSurface::radius       [2] = 300
+SphericalSurface::name         [2] = "waveextract surface at 300"
+
+SphericalSurface::ntheta       [3] = 39
+SphericalSurface::nphi         [3] = 76
+SphericalSurface::nghoststheta [3] = 2
+SphericalSurface::nghostsphi   [3] = 2
+SphericalSurface::set_spherical[3] = yes
+SphericalSurface::radius       [3] = 400
+SphericalSurface::name         [3] = "waveextract surface at 400"
+
+SphericalSurface::ntheta       [4] = 39
+SphericalSurface::nphi         [4] = 76
+SphericalSurface::name         [4] = "inner outflow"
+SphericalSurface::set_spherical[4] = yes
+SphericalSurface::radius       [4] = 200
+
+SphericalSurface::ntheta       [5] = 39
+SphericalSurface::nphi         [5] = 76
+SphericalSurface::name         [5] = "outer outflow"
+SphericalSurface::set_spherical[5] = yes
+SphericalSurface::radius       [5] = 500
+
+#Use 4 of the spherical surfaces as GW detection
+ActiveThorns = "QuasiLocalMeasures WeylScal4 Multipole"
+QuasiLocalMeasures::verbose   = "no"
+SphericalSurface::verbose   = "no"
+
+QuasiLocalMeasures::num_surfaces   = 4
+QuasiLocalMeasures::spatial_order  = 4
+QuasiLocalMeasures::interpolator = "Lagrange polynomial interpolation"
+QuasiLocalMeasures::interpolator_options = "order=4"
+QuasiLocalMeasures::surface_name[0] = "waveextract surface at 100"
+QuasiLocalMeasures::surface_name[1] = "waveextract surface at 200"
+QuasiLocalMeasures::surface_name[2] = "waveextract surface at 300"
+QuasiLocalMeasures::surface_name[3] = "waveextract surface at 400"
+
+WeylScal4::offset                    = 1e-8 
+WeylScal4::fd_order                  = "4th" 
+WeylScal4::verbose                   = 0 
+
+Multipole::nradii = 4
+Multipole::radius[0] = 150
+Multipole::radius[1] = 200
+Multipole::radius[2] = 250
+Multipole::radius[3] = 300
+
+Multipole::variables = "WeylScal4::Psi4r{sw=-2 cmplx='WeylScal4::Psi4i' name='Psi4'}"
+Multipole::l_max = 5
+
+#Outflow/Ejecta properties
+ActiveThorns="Outflow"
+
+#Use 2 of the spherical surfaces for ejecta detection
+Outflow::compute_every        = 640
+Outflow::compute_every_det[0] = 640
+Outflow::compute_every_det[1] = 640
+Outflow::num_detectors        = 2
+Outflow::surface_index[0]     = 4
+Outflow::surface_index[1]     = 5
+Outflow::surface_name[0]      = "inner outflow"
+Outflow::surface_name[1]      = "outer outflow"
+Outflow::radius[0]            = 200.0
+Outflow::radius[1]            = 300.0
+Outflow::interpolator_name    = "Lagrange polynomial interpolation"
+Outflow::interpolator_pars    = "order=4"
+Outflow::verbose              = 1
+Outflow::out_format           = ".7e"
+Outflow::threshold_on_var     = "w_lorentz" # eninf
+Outflow::output_2d_data       = "yes"
+Outflow::extra_variables      = "IllinoisGRMHD::vx IllinoisGRMHD::vy IllinoisGRMHD::vz IllinoisGRMHD::rho_b IllinoisGRMHD::P IllinoisGRMHD::prim_eps IllinoisGRMHD::Ye IllinoisGRMHD::Wlorentz IllinoisGRMHD::Ent IllinoisGRMHD::Temp"
+
+# Additional diagnostics
+#Some EM quantities including b^2 and b^i
+ActiveThorns="smallbPoynET"
+smallbPoynET::smallbPoynET_compute_every = 32
+
+#*** get the total rest mass and com ***
+ActiveThorns="VolumeIntegrals_GRMHD"
+VolumeIntegrals_GRMHD::NumIntegrals = 3
+VolumeIntegrals_GRMHD::VolIntegral_out_every = 640
+VolumeIntegrals_GRMHD::enable_file_output = 1
+VolumeIntegrals_GRMHD::verbose = 1
+#tot vol
+VolumeIntegrals_GRMHD::Integration_quantity_keyword[1] = "one"
+#CoM star on left
+VolumeIntegrals_GRMHD::Integration_quantity_keyword[2] = "centerofmass"
+#total rest mass
+VolumeIntegrals_GRMHD::Integration_quantity_keyword[3] = "restmass"
+#CoM 
+VolumeIntegrals_GRMHD::volintegral_sphere__center_x_initial         [2] = 0.0
+VolumeIntegrals_GRMHD::volintegral_sphere__center_y_initial         [2] = 0.0
+VolumeIntegrals_GRMHD::volintegral_sphere__center_z_initial         [2] = 0.0
+VolumeIntegrals_GRMHD::volintegral_inside_sphere__radius            [2] = 20.0
+VolumeIntegrals_GRMHD::amr_centre__tracks__volintegral_inside_sphere[2] = -1
+#total rest mass
+VolumeIntegrals_GRMHD::volintegral_sphere__center_x_initial         [3] =  0.0
+VolumeIntegrals_GRMHD::volintegral_sphere__center_y_initial         [3] =  0.0
+VolumeIntegrals_GRMHD::volintegral_sphere__center_z_initial         [3] =  0.0
+VolumeIntegrals_GRMHD::volintegral_inside_sphere__radius            [3] =  500.0
+VolumeIntegrals_GRMHD::amr_centre__tracks__volintegral_inside_sphere[3] =  -1
+
+# Horizon finder
+ActiveThorns = "AHFinderDirect"
+AHFinderDirect::find_after_individual[0] = 76800
+AHFinderDirect::find_every               = 640
+AHFinderDirect::output_Theta_every       = 640
+AHFinderDirect::output_h_every           = 640
+AHFinderDirect::output_ASCII_files       = "no"
+AHFinderDirect::output_HDF5_files        = "yes"
+
+
+AHFinderDirect::N_horizons               = 1
+AHFinderDirect::origin_x[1]              = 0.0
+AHFinderDirect::origin_y[1]              = 0.0
+AHFinderDirect::origin_z[1]              = 0.0
+
+AHFinderDirect::initial_guess_method[1]                  = "coordinate sphere"
+AHFinderDirect::initial_guess__coord_sphere__x_center[1] =  0.0
+AHFinderDirect::initial_guess__coord_sphere__y_center[1] =  0.0
+AHFinderDirect::initial_guess__coord_sphere__z_center[1] =  0.0
+AHFinderDirect::initial_guess__coord_sphere__radius[1]   = 10.0
+
+Dissipation::verbose   = "no"
+Dissipation::epsdis   = 0.01
+Dissipation::vars = "
+        ML_BSSN::ML_log_confac
+        ML_BSSN::ML_metric
+        ML_BSSN::ML_curv
+        ML_BSSN::ML_trace_curv
+        ML_BSSN::ML_Gamma
+        ML_BSSN::ML_lapse
+        ML_BSSN::ML_shift
+"
+
+# +-+-+-+-+-+-+-+ +-+-+-+-+
+# |I|N|I|T|I|A|L| |D|A|T|A|
+# +-+-+-+-+-+-+-+ +-+-+-+-+
+#Import ID built with Cook code
+CookImporter::rns_dat_file = "ID/rns_B145_e0.200_rp0.350_A1.200.dat"
+CookImporter::rho_0_atm = 1e-10
+CookImporter::read_eos_table = "yes"
+CookImporter::eos_dat_file = "EOS/EOS.B145"
+CookImporter::Ye_beq_dat_file = "EOS/Ye_beq.B145"
+CookImporter::eos_table_lines = 1000
+CookImporter::Yebeq_table_lines = 114
+CookImporter::recompute_thermodynamical_quantities = "no"
+HydroBase::initial_Y_e = "cook"
+HydroBase::initial_temperature            = "zero"
+HydroBase::initial_hydro = "cook"
+CookImporter::m_perturb = 1
+CookImporter::amplitude_perturb = 0.005
+CookImporter::perturb_on = "yes"
+ADMBase::initial_data            = "cook"
+ADMBase::initial_lapse           = "cook"
+ADMBase::initial_shift           = "cook"
+ADMBase::initial_dtlapse         = "zero"
+ADMBase::initial_dtshift         = "zero"
+
+#EOS control
+UA_EOS_Omni::nuceos_read_table = yes
+UA_EOS_Omni::nuceos_table_name = "EOS/B145.h5" 
+UA_EOS_Omni::dump_nuceos_table = no
+UA_EOS_Omni::read_table_on_single_process = yes
+UA_EOS_Omni::reader_process = 0
+
+# +-+-+-+-+-+-+-+-+-+-+-+-+-+
+# |H|Y|D|R|O|D|Y|N|A|M|I|C|S|
+# +-+-+-+-+-+-+-+-+-+-+-+-+-+
+#Conservative-to-primitive routine control
+ConservativeToPrimitive::c2p_EOS_type                  = "nuc_eos"
+ConservativeToPrimitive::c2p_excise                    = "no"
+ConservativeToPrimitive::c2p_grace                     = "yes"
+ConservativeToPrimitive::c2p_rhoT_key                  = "yes"
+ConservativeToPrimitive::c2p_preferred_algorithm       = "Palenzuela"
+ConservativeToPrimitive::c2p_max_iterations            = 300
+ConservativeToPrimitive::c2p_extra_iterations          = 0
+ConservativeToPrimitive::c2p_tolerance                 = 1e-8
+ConservativeToPrimitive::c2p_use_backup_scheme         = "no"
+#ConservativeToPrimitive::c2p_algorithm_retry           = "Noble"
+ConservativeToPrimitive::c2p_algorithm_retry           = "NR_2D_Noble"
+ConservativeToPrimitive::c2p_tolerance_retry           = 5e-7
+ConservativeToPrimitive::c2p_enforce_v2_smaller_than_1 = "yes"
+ConservativeToPrimitive::c2p_T_atmo                    = 0.01
+ConservativeToPrimitive::c2p_ye_atmo                   = 0.25
+ConservativeToPrimitive::c2p_retain_B_atmo             = "no"
+ConservativeToPrimitive::c2p_use_eps_atmo              = "no"
+ConservativeToPrimitive::c2p_rho_atmo_tolerance        = 0.001
+ConservativeToPrimitive::c2p_rho_atmo                  = 1e-11
+
+#Evolve hydro+B-fields with IllinoisGRMHD
+IllinoisGRMHD::use_ConservativeToPrimitive = "yes"
+IllinoisGRMHD::gamma_th=2.0
+IllinoisGRMHD::neos=1
+IllinoisGRMHD::conserv_to_prims_debug = 0
+IllinoisGRMHD::Psi6threshold = 1e100
+IllinoisGRMHD::damp_lorenz = 0.1
+
+IllinoisGRMHD::tau_atm=4.876083025795607e-12
+IllinoisGRMHD::rho_b_atm = 1e-11
+#ActiveThorns = "Seed_Magnetic_Fields"
+#Seed_Magnetic_Fields::enable_IllinoisGRMHD_staggered_A_fields = yes
+#Seed_Magnetic_Fields::A_b = 0.0
+ID_converter_ILGRMHD::Gamma_Initial = 2.0
+ID_converter_ILGRMHD::K_Initial     = 1.0
+ID_converter_ILGRMHD::init_real = "yes"
+ID_converter_ILGRMHD::pure_hydro_run = "yes"
+
+# +-+-+-+-+-+ +-+ +-+-+-+-+-+-+
+# |I|N|P|U|T| |/| |O|U|T|P|U|T|
+# +-+-+-+-+-+ +-+ +-+-+-+-+-+-+
+# Checkpoint control and output frequency
+Multipole::out_every      = 320
+IOBasic::outInfo_every    = 64
+IOScalar::outScalar_every = 320
+IOASCII::out1D_every      = -1
+IOHDF5::out1D_every       = 320
+IOHDF5::out2D_every       = 320
+IOHDF5::out3D_every       = -1
+IOHDF5::checkpoint        = "yes"
+IOUtil::checkpoint_id     = "yes"
+IOHDF5::compression_level = 9
+IOUtil::checkpoint_every        = 6400
+IOUtil::checkpoint_keep         = 2
+IOUtil::checkpoint_on_terminate = "no"
+IOUtil::recover                 = "autoprobe"
+IOUtil::out_dir                           = "B145_e0.200_rp0.350_A1.200"
+IOUtil::checkpoint_dir                    = "B145_e0.200_rp0.350_A1.200/CHECKPOINT"
+AHFinderDirect::h_base_file_name          = "B145_e0.200_rp0.350_A1.200/AH.h"
+AHFinderDirect::Theta_base_file_name      = "B145_e0.200_rp0.350_A1.200/AH.Theta"
+IOUtil::recover_dir                       = "B145_e0.200_rp0.350_A1.200/CHECKPOINT"
+Multipole::out_dir                        = "B145_e0.200_rp0.350_A1.200/Multipole"
+CarpetIOScalar::outscalar_dir             = "B145_e0.200_rp0.350_A1.200/SCAL"
+IOHDF5::out1d_dir                         = "B145_e0.200_rp0.350_A1.200/1DDAT"
+IOHDF5::out2d_dir                         = "B145_e0.200_rp0.350_A1.200/2DDAT"
+IOHDF5::out3d_dir                         = "B145_e0.200_rp0.350_A1.200/3DDAT"
+VolumeIntegrals_GRMHD::outVolIntegral_dir = "B145_e0.200_rp0.350_A1.200/VolInts"
+
+IOBasic::outInfo_reductions = "minimum maximum"
+IOBasic::outInfo_vars  = "Carpet::physical_time_per_hour IllinoisGRMHD::rho_b IllinoisGRMHD::P IllinoisGRMHD::prim_eps IllinoisGRMHD::Ye IllinoisGRMHD::Wlorentz IllinoisGRMHD::Ent IllinoisGRMHD::Temp"
+
+CarpetIOScalar::outScalar_reductions = "maximum norm2 minimum"
+CarpetIOScalar::one_file_per_group = no
+IOScalar::outScalar_vars     = "IllinoisGRMHD::rho_b IllinoisGRMHD::P IllinoisGRMHD::prim_eps IllinoisGRMHD::Temp IllinoisGRMHD::Ye IllinoisGRMHD::vx IllinoisGRMHD::vy IllinoisGRMHD::vz ML_BSSN::ML_Ham ML_BSSN::ML_Mom IllinoisGRMHD::Wlorentz IllinoisGRMHD::Ent ADMBase::lapse ADMBase::shift ML_BSSN::ML_lapse"
+
+IOASCII::out1D_x = no
+IOASCII::out1D_y = no
+IOASCII::out1D_z = no  
+IOASCII::out1D_d = no  
+IOASCII::out1D_vars         = "IllinoisGRMHD::rho_b IllinoisGRMHD::P IllinoisGRMHD::prim_eps IllinoisGRMHD::Temp IllinoisGRMHD::Ye IllinoisGRMHD::vx IllinoisGRMHD::vy IllinoisGRMHD::vz ML_BSSN::ML_Ham ML_BSSN::ML_Mom IllinoisGRMHD::Wlorentz IllinoisGRMHD::Ent ADMBase::lapse ADMBase::shift ADMBase::metric" 
+
+IOHDF5::out1D_x = yes
+IOHDF5::out1D_y = no
+IOHDF5::out1D_z = no  
+IOHDF5::out1D_d = no  
+IOHDF5::out1D_vars         = "IllinoisGRMHD::rho_b IllinoisGRMHD::P IllinoisGRMHD::prim_eps IllinoisGRMHD::Temp IllinoisGRMHD::Ye IllinoisGRMHD::vx IllinoisGRMHD::vy IllinoisGRMHD::vz ML_BSSN::ML_Ham ML_BSSN::ML_Mom IllinoisGRMHD::Wlorentz IllinoisGRMHD::Ent ADMBase::lapse ADMBase::shift ADMBase::metric"
+
+IOHDF5::out2D_xy = yes
+IOHDF5::out2D_yz = no
+IOHDF5::out2D_xz = yes
+IOHDF5::out2D_vars         = "IllinoisGRMHD::rho_b IllinoisGRMHD::P IllinoisGRMHD::prim_eps IllinoisGRMHD::Temp IllinoisGRMHD::Ye IllinoisGRMHD::vx IllinoisGRMHD::vy IllinoisGRMHD::vz ML_BSSN::ML_Ham ML_BSSN::ML_lapse ML_BSSN::ML_Mom IllinoisGRMHD::Wlorentz IllinoisGRMHD::Ent ADMBase::lapse ADMBase::shift ADMBase::metric"
+
+IOHDF5::out3D_vars         = ""
