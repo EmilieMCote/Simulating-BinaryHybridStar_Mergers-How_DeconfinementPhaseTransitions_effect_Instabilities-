@@ -84,7 +84,7 @@ Post-processing methods include:
 The notebook includes alternative implementations using
 both kuibit and scidata for processing simulation grid data.
 
-## Research Notebook
+## Research Notebooks
 
 [TabulatedHybrid_Density_Decomposition_Archived.ipynb](TabulatedHybrid_Density_Decomposition_Archived.ipynb)
 
@@ -102,6 +102,34 @@ In addition to density-mode decomposition, it contains:
 
 Original scientific calculations and ten research figures
 have been preserved.
+
+### Perturbation and Equilibrium Tests
+
+[Perturbation_and_Equilibrium_Tests.ipynb](Perturbation_and_Equilibrium_Tests.ipynb)
+
+This notebook contains supplementary numerical analyses of
+stellar equilibrium evolution and the response of differentially
+rotating stellar configurations to imposed density perturbations.
+
+The analyses include:
+
+- Comparison of Type B stellar configurations subjected to
+  $m=1$ and $m=2$ perturbations.
+- Evolution of maximum baryonic density normalized by its
+  initial value.
+- Comparison of simulation evolution relative to the
+  characteristic rotation period.
+- Equilibrium evolution of a perturbed Type B configuration.
+- Comparison of maximum baryonic density evolution for
+  TM1 and B145 stellar models.
+
+These supplementary analyses complement the azimuthal density
+mode decomposition and provide additional insight into the
+hydrodynamic evolution of the simulated stellar configurations.
+
+Original numerical calculations and simulation figures are
+preserved.
+
 
 ## Computational Tools
 
