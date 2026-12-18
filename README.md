@@ -1,6 +1,11 @@
 # Simulating Differentially Rotating Hybrid Neutron Star Merger Remnants: How Deconfinement Phase Transitions Affect Hydrodynamic Instabilities
 
-Undergraduate honors thesis research conducted at the University of California, Berkeley, through the Network for Neutrinos, Nuclear Astrophysics, and Symmetries (N3AS).
+Undergraduate honors thesis research conducted at the
+University of California, Berkeley, through the Network
+for Neutrinos, Nuclear Astrophysics, and Symmetries (N3AS).
+
+**[Read the Honors Thesis (PDF)](Thesis/Emilie_Cote_Physics_Honors_Thesis.pdf)** |
+[View Research Poster (PDF)](Posters/Simulating_Differentially_Rotating_Hybrid_Stars.pdf)
 
 ## Research Overview
 
@@ -42,6 +47,22 @@ We performed three-dimensional, fully general-relativistic hydrodynamic (GRHD) s
 - Within the investigated frequency range of 1–10 kHz, the highest-amplitude spectral peaks of the m = 1 mode occur at frequencies approximately 12.2% and 18.6% lower in two hybrid models relative to their hadronic counterparts.
 - Further investigation is required to establish the physical interpretation and observational detectability of these spectral differences.
 
+## Repository Structure
+
+| Directory | Description |
+|---|---|
+| [Thesis](Thesis/) | Honors thesis and research findings |
+| [EOS Conversion](Converting_EOS_from_CompOSE_to_StellarCollapse/) | EOS conversion, augmentation, and validation tools |
+| [EOS](EOS/) | Equation of state resources |
+| [Gravitational Wave Analysis](Gravitational_Wave_Analysis/) | Waveform reconstruction, spectral analysis, and detector sensitivity comparisons |
+| [Hydrodynamic Instability Analysis](Hydrodynamic_Instability_Analysis/) | Analysis of non-axisymmetric fluid instabilities |
+| [Stellar Equilibrium Analysis](Stellar_Equilibrium_Analysis/) | Analysis of initial stellar model properties |
+| [Simulation Configurations](Simulation_Configurations/) | Numerical simulation configuration files |
+| [Simulation Utilities](Simulation_Utilities/) | Supporting computational utilities and unit conversions |
+| [Movie Generating Scripts](movie_generating_scripts/) | Python scripts for visualizing hydrodynamic evolution |
+| [Results](Results/) | Research figures, simulation visualizations, and numerical sensitivity analyses |
+| [Posters](Posters/) | Research posters and presentations |
+
 ## Computational Tools
 
 - **Simulation framework:** Einstein Toolkit, Cactus, IllinoisGRMHD
@@ -51,8 +72,6 @@ We performed three-dimensional, fully general-relativistic hydrodynamic (GRHD) s
 - **Data formats:** HDF5, ASCII, finite-temperature EOS tables
 
 ## Research Materials
-
-[View Research Poster (PDF)](Posters/Simulating_Differentially_Rotating_Hybrid_Stars.pdf)
 
 ![Research Poster](Posters/N3AS_Merger_Remnants_Poster_2024.png)
 
