@@ -1,25 +1,78 @@
-# Simulating Binary Hybrid Star Mergers Remnants: How Deconfinement Phase Transitions effect Fluid Instabilities 
-Goal: To understand how deconfinement phase-transitions effect the evolution of non-axisymmetric fluid instabilities in post-merger remnants. 
+# Simulating Differentially Rotating Hybrid Neutron Star Merger Remnants: How Deconfinement Phase Transitions Affect Hydrodynamic Instabilities
 
-Method:
-We ran GRHD simulations of differentially rotating stars with the potential to model post merger remnants. We created a few models with varying degrees of differential rotation, as well as mirror models but using an EOS that does not allow for a 'free-quarks' composition to develop.
+Undergraduate honors thesis research conducted at the University of California, Berkeley, through the Network for Neutrinos, Nuclear Astrophysics, and Symmetries (N3AS).
 
-Analysis:
-Although the simulation movies have proved interesting within a certain range of model stability, the gravitational waves produced by these instabilities provide a lot more information. 
+## Research Overview
 
-***Resources:***
-CompOSE EOS:
-https://compose.obspm.fr/
-hybrid (quark-hadron) model:
-https://compose.obspm.fr/table/fam%3D3/part%3D2#
+The extreme densities reached in binary neutron star merger remnants may allow hadronic matter to undergo a deconfinement phase transition, leading to the emergence of deconfined quarks and potentially altering the hydrodynamic evolution and gravitational-wave emission of the remnant.
 
-StellarCollapseEOS
-https://stellarcollapse.org/index.php/microphysics.html
+This project investigates how deconfinement phase transitions affect the development of non-axisymmetric fluid instabilities in differentially rotating neutron stars modeled as potential post-merger remnants.
 
-Cactus/Einstein Toolkit modules (called "Thorns") we use for 3D stellar collapse and core-collapse supernova simulations.
-https://www.einsteintoolkit.org/
-https://stellarcollapse.org/Zelmani.html
+## Computational Methodology
 
-[View Research Poster PDF](Posters/Simulating_Differentially_Rotating_Hybrid_Stars.pdf)
+We performed three-dimensional, fully general-relativistic hydrodynamic (GRHD) simulations using the Einstein Toolkit and IllinoisGRMHD on the Expanse supercomputer at the San Diego Supercomputer Center (SDSC).
 
-![poster](Posters/N3AS_Merger_Remnants_Poster_2024.png)
+- Constructed differentially rotating stellar models with varying degrees of differential rotation and stability.
+- Compared corresponding models using hadronic and hybrid quark-hadron equations of state (EOS).
+- Converted finite-temperature EOS tables from CompOSE to StellarCollapse format.
+- Investigated the spatial and temporal evolution of hydrodynamic variables.
+
+## Data Analysis
+
+### Hydrodynamic Instabilities
+
+- Spatial and temporal evolution of baryonic rest-mass density, temperature, electron fraction, and pressure.
+- Azimuthal mode decomposition of the rest-mass density.
+- Identification and comparison of non-axisymmetric fluid instabilities, including the one-arm spiral instability.
+- Investigation of instability development as a function of stellar stability and EOS composition.
+
+### Gravitational-Wave Analysis
+
+- Reconstruction of gravitational-wave strain from the Newman–Penrose Weyl scalar using fixed-frequency integration (FFI).
+- Fourier spectral analysis of the (l, m) = (2, 1) and (2, 2) gravitational-wave modes.
+- Investigation of spectral differences between corresponding hadronic and hybrid models.
+- Sensitivity analysis of gravitational-wave spectra to the choice of FFI cutoff frequency.
+- Comparison with projected sensitivity curves for the Einstein Telescope.
+
+## Key Findings
+
+- The presence of deconfined quarks appears to delay the development of non-axisymmetric fluid instabilities.
+- The delay increases as the ratio of rotational kinetic energy to gravitational binding energy, |T/W|, decreases toward the instability threshold.
+- Gravitational-wave spectra exhibit differences in peak frequencies and spectral amplitudes between corresponding hadronic and hybrid models.
+- Within the investigated frequency range of 1–10 kHz, the highest-amplitude spectral peaks of the m = 1 mode occur at frequencies approximately 12.2% and 18.6% lower in two hybrid models relative to their hadronic counterparts.
+- Further investigation is required to establish the physical interpretation and observational detectability of these spectral differences.
+
+## Computational Tools
+
+- **Simulation framework:** Einstein Toolkit, Cactus, IllinoisGRMHD
+- **High-performance computing:** SDSC Expanse
+- **Data analysis:** Python, NumPy, SciPy, pandas, kuibit
+- **Visualization:** Matplotlib, Jupyter Notebook
+- **Data formats:** HDF5, ASCII, finite-temperature EOS tables
+
+## Research Materials
+
+[View Research Poster (PDF)](Posters/Simulating_Differentially_Rotating_Hybrid_Stars.pdf)
+
+![Research Poster](Posters/N3AS_Merger_Remnants_Poster_2024.png)
+
+## Scientific Resources
+
+### Equations of State
+
+- [CompOSE — CompStar Online Supernova Equations of State](https://compose.obspm.fr/)
+- [Hybrid Quark-Hadron EOS Models](https://compose.obspm.fr/table/fam%3D3/part%3D2#)
+- [StellarCollapse EOS and Microphysics](https://stellarcollapse.org/index.php/microphysics.html)
+
+### Numerical Relativity and Simulation Tools
+
+- [Einstein Toolkit](https://www.einsteintoolkit.org/)
+- [Zelmani](https://stellarcollapse.org/Zelmani.html)
+- [kuibit](https://github.com/Sbozzolo/kuibit)
+
+### Gravitational-Wave Analysis
+
+- [Reisswig & Pollney — Notes on the Integration of Numerical Relativity Waveforms](https://arxiv.org/abs/1006.1632)
+- [García-Quirós et al. — Frequency-Domain Gravitational-Wave Modeling](https://arxiv.org/abs/2001.10914)
+- [Einstein Telescope Sensitivity Curves](https://apps.et-gw.eu/tds/?r=18213)
+
